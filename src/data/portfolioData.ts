@@ -2,7 +2,7 @@ export interface Project {
   id: string;
   num: string;
   title: string;
-  category: 'mern' | 'laravel' | 'mobile' | 'enterprise';
+  category: 'mern' | 'laravel' | 'mobile' | 'enterprise' | 'design';
   categoryLabel: string;
   initials: string;
   gradient: string;
@@ -13,6 +13,7 @@ export interface Project {
   image?: string;
   liveUrl?: string;
   repoUrl?: string;
+  figmaUrl?: string;
   results: string[];
 }
 
@@ -87,7 +88,6 @@ export const PROJECTS: Project[] = [
     problem: "Students struggle with unstructured learning materials, scattered revision notes, and the absence of an integrated, intelligent revision aid.",
     solution: "Engineered a full-stack MERN application featuring protected dashboard routes, subject organization, AI-assisted study tools, and responsive interface.",
     tags: ["React", "Node.js", "Express", "MongoDB", "JWT Auth", "Tailwind"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Modular MERN architecture with clean separation of concerns",
@@ -108,7 +108,6 @@ export const PROJECTS: Project[] = [
     problem: "Hospitality operators face operational friction when managing guest check-ins, staff housekeeping, invoice generation, and interactive room reservations.",
     solution: "Engineered a dual-portal enterprise platform featuring an interactive 3D guest booking experience alongside an administrative staff hub for rooms, guests, bookings, and audit logs.",
     tags: ["React", "Three.js", "Node.js", "MongoDB", "Tailwind", "Lucide"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Dual portal architecture (Staff Hub + Guest Booking)",
@@ -150,7 +149,6 @@ export const PROJECTS: Project[] = [
     problem: "Book retailers need seamless mobile catalog discovery with offline favorites support combined with a real-time web admin panel to monitor orders, revenue, and inventory.",
     solution: "Crafted a Flutter mobile catalog backed by MongoDB Atlas and PHP/MySQL admin panel, featuring search filtering, cart management, and executive revenue dashboards.",
     tags: ["Flutter", "Dart", "MongoDB Atlas", "PHP", "MySQL", "MVVM"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Fluid cross-platform mobile browsing and offline wishlist",
@@ -171,7 +169,6 @@ export const PROJECTS: Project[] = [
     problem: "Fast-paced dining establishments experience severe order backlogs, delayed kitchen notifications, and manual menu updating hurdles.",
     solution: "Developed an end-to-end restaurant management system with real-time order tracking, comprehensive admin dashboard for live menu items, and order status workflows.",
     tags: ["Laravel", "PHP", "JavaScript", "SQL Server", "Bootstrap"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Real-time CRUD operations for menu and deals",
@@ -192,7 +189,6 @@ export const PROJECTS: Project[] = [
     problem: "Distributors managing multi-tier organic salt inventory require complex database relationships and an intuitive administrative interface.",
     solution: "Built a dynamic Laravel application leveraging Eloquent 1:Many and Many:Many relationships, authenticated user accounts, and administrative inventory controls.",
     tags: ["Laravel", "MySQL", "Eloquent ORM", "PHP", "Auth"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Complex 1:M and M:M relational database modeling",
@@ -213,7 +209,6 @@ export const PROJECTS: Project[] = [
     problem: "Disconnected communication between university students, faculty, and IT network technicians causing excessive hardware issue downtime.",
     solution: "Engineered an automated communication and diagnostic bridge with IP-based machine tracking, custom middleware route protection, and real-time status monitoring.",
     tags: ["Laravel", "MySQL", "Custom Middleware", "IP Tracking", "PHP"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Automated IP-based lab terminal tracking",
@@ -234,7 +229,7 @@ export const PROJECTS: Project[] = [
     problem: "Manufacturing plants require synchronized inventory, raw material chemical tracking, accounting, and agent dashboards.",
     solution: "Architected enterprise resource planning solutions utilizing .NET Core and SQL Server, featuring multi-tiered reporting, inventory controls, and financial reconciliation.",
     tags: [".NET Core", "C#", "SQL Server", "REST API", "Stored Procedures"],
-    liveUrl: "https://github.com/Samiha-png",
+    liveUrl: "https://techflexerp.vercel.app/",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Enterprise relational architecture with SQL Server",
@@ -255,13 +250,95 @@ export const PROJECTS: Project[] = [
     problem: "Students and young professionals often struggle to identify clear career milestones and lack customized skill-building roadmaps.",
     solution: "Built a Laravel-powered guidance platform featuring dynamic assessment questionnaires, personalized milestone roadmaps, and curated industry resource catalogs.",
     tags: ["Laravel", "PHP", "MySQL", "Tailwind CSS", "MVC"],
-    liveUrl: "https://github.com/Samiha-png",
     repoUrl: "https://github.com/Samiha-png",
     results: [
       "Dynamic career quiz scoring engine",
       "Interactive milestone roadmaps per career track",
       "Curated resource library with bookmarking",
       "Clean responsive interface with Tailwind CSS",
+    ],
+  },
+  {
+    id: "iqbal-bridal",
+    num: "10",
+    title: "Iqbal Bridal Studio",
+    category: "laravel",
+    categoryLabel: "Client Website — Bridal",
+    initials: "IB",
+    gradient: "from-rose-600/25 via-pink-600/15 to-dark-950",
+    badgeColor: "text-rose-400 bg-rose-500/10 border-rose-500/30",
+    problem: "Bridal studios need an elegant, mobile-first web presence to showcase collections, build trust, and drive appointment bookings.",
+    solution: "Built and deployed a refined bridal studio showcase site with a curated gallery, service highlights, and a direct contact / booking flow.",
+    tags: ["React", "Tailwind CSS", "Responsive UI", "Vercel"],
+    liveUrl: "https://iqbals-bridal-studio.vercel.app/",
+    repoUrl: "https://github.com/Samiha-png",
+    results: [
+      "Live production deployment on Vercel",
+      "Elegant gallery and collection showcase",
+      "Mobile-first responsive design",
+      "Clear booking / contact conversion path",
+    ],
+  },
+  {
+    id: "hath-nigari",
+    num: "11",
+    title: "Haath Nigari — Henna Artistry",
+    category: "laravel",
+    categoryLabel: "Client Website — Henna Artist",
+    initials: "HN",
+    gradient: "from-orange-600/25 via-amber-600/15 to-dark-950",
+    badgeColor: "text-orange-400 bg-orange-500/10 border-orange-500/30",
+    problem: "Independent henna artists need a professional portfolio to display intricate designs and convert social traffic into bookings.",
+    solution: "Designed and deployed a visually rich portfolio site featuring a mehndi design gallery, artist bio, and easy inquiry CTA.",
+    tags: ["React", "Tailwind CSS", "Responsive UI", "Vercel"],
+    liveUrl: "https://haath-nigari.vercel.app/",
+    repoUrl: "https://github.com/Samiha-png",
+    results: [
+      "Live production deployment on Vercel",
+      "High-impact visual gallery layout",
+      "Fast load times and mobile optimization",
+      "Direct inquiry and booking path",
+    ],
+  },
+  {
+    id: "tariq-bridal",
+    num: "12",
+    title: "Tariq Bridal Boutique",
+    category: "laravel",
+    categoryLabel: "Client Website — Bridal Boutique",
+    initials: "TB",
+    gradient: "from-fuchsia-600/25 via-purple-600/15 to-dark-950",
+    badgeColor: "text-fuchsia-400 bg-fuchsia-500/10 border-fuchsia-500/30",
+    problem: "Bridal boutiques require a premium online storefront that mirrors the in-store luxury experience and captures new client leads.",
+    solution: "Built and shipped a boutique bridal website with a polished collection grid, brand storytelling, and booking conversion elements.",
+    tags: ["React", "Tailwind CSS", "Responsive UI", "Vercel"],
+    liveUrl: "https://tariq-bridal.vercel.app/",
+    repoUrl: "https://github.com/Samiha-png",
+    results: [
+      "Live production deployment on Vercel",
+      "Premium boutique visual identity",
+      "Optimized mobile and desktop layouts",
+      "Streamlined customer inquiry funnel",
+    ],
+  },
+  {
+    id: "figma-prototype",
+    num: "13",
+    title: "Figma Interactive UI Prototype",
+    category: "design",
+    categoryLabel: "UI/UX Design — Prototype",
+    initials: "FG",
+    gradient: "from-violet-600/25 via-purple-600/15 to-dark-950",
+    badgeColor: "text-violet-400 bg-violet-500/10 border-violet-500/30",
+    problem: "Stakeholders need an interactive, clickable preview of the interface to validate user flows and visual direction before development.",
+    solution: "Designed a fully interactive Figma prototype covering core screens, transitions, and starting-point flows for stakeholder review and handoff.",
+    tags: ["Figma", "Prototyping", "UX Flow", "Design System"],
+    figmaUrl: "https://www.figma.com/proto/MslrxSD0HklWsmsJFEkEMt/Untitled?node-id=2-3&starting-point-node-id=2%3A3&t=0qgqkO4rvZKZ5af6-1",
+    results: [
+      "Clickable end-to-end interactive flows",
+      "Stakeholder-ready design preview",
+      "Reusable component and style patterns",
+      "Ready for dev handoff and iteration",
     ],
   },
 ];
