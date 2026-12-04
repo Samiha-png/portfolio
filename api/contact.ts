@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import emailjs from '@emailjs/nodejs';
-import { getDb, COLLECTIONS } from './_lib/db';
+import { getDb, COLLECTIONS } from './_lib/db.js'; // 👈 Added .js
 
 const rateLimit = new Map<string, { count: number; reset: number }>();
 const WINDOW_MS = 60_000;
@@ -23,6 +23,7 @@ const ALLOWED_ORIGINS = [
   'https://samihakhan.com',                   
   'http://localhost:5173',                    
   'http://localhost:3000',                    
+  'https://samiha-portfolio-six.vercel.app', // 👈 Added your new live URL just in case
 ];
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -45,12 +46,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const { name, email, subject, message, projectType, budget, currency } = req.body || {};
 
-    // Validation
     if (!name || !email || !message) {
       return res.status(400).json({ error: 'Name, email, and message are required' });
     }
 
-    // 1. Save to Database
     const db = await getDb();
     const result = await db.collection(COLLECTIONS.CONTACTS).insertOne({
       name: name.trim(),
@@ -67,7 +66,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       userAgent: req.headers['user-agent'] || 'unknown',
     });
 
-    // 2. Send Auto-Reply to Client via EmailJS
     try {
       const serviceId = process.env.EMAILJS_SERVICE_ID;
       const templateId = process.env.EMAILJS_AUTO_REPLY_TEMPLATE_ID;
@@ -77,20 +75,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await emailjs.send(
           serviceId,
           templateId,
-          {
-            to_name: name,
-            to_email: email,
-            project_type: projectType || 'your project',
-          },
+          { to_name: name, to_email: email, project_type: projectType || 'your project' },
           { publicKey }
         );
         console.log('Auto-reply sent successfully to:', email);
-      } else {
-        console.warn('EmailJS env variables not set. Skipping auto-reply.');
       }
     } catch (emailErr) {
-      // We don't want to crash the whole request if the email fails, 
-      // just log it, because the message is already saved in the DB.
       console.error('Failed to send auto-reply:', emailErr);
     }
 

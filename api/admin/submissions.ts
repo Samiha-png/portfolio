@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { ObjectId } from 'mongodb';
-import { getDb, COLLECTIONS } from '../_lib/db';
-import { requireAdmin } from '../_lib/auth';
+import { getDb, COLLECTIONS } from '../_lib/db.js'; // 👈 Added .js
+import { requireAdmin } from '../_lib/auth.js'; // 👈 Added .js
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const admin = requireAdmin(req);
@@ -13,8 +13,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'GET') {
       const { status, search } = req.query;
-      
-      // Build the filter
       const filter: Record<string, any> = {};
       if (status && status !== 'all') filter.status = status;
       
@@ -26,10 +24,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ];
       }
 
-      // Fetch submissions
       const docs = await collection.find(filter).sort({ createdAt: -1 }).limit(100).toArray();
       
-      // Fetch global counts (ignoring filters so the cards always show total numbers)
       const counts = {
         total: await collection.countDocuments(),
         new: await collection.countDocuments({ status: 'new' }),
@@ -46,7 +42,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'PATCH') {
       const { id, status } = req.body || {};
-      await collection.updateOne({ _id: new ObjectId(id) }, { $set: { status } });
+      await collection.updateOne({ _id: new ObjectId(id) }, { $set: { status, updatedAt: new Date() } });
       return res.status(200).json({ success: true });
     }
 

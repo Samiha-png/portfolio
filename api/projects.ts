@@ -1,14 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { ObjectId } from 'mongodb';
-import { getDb } from './_lib/db';
-import { requireAdmin } from './_lib/auth';
+import { getDb } from './_lib/db.js'; // 👈 Added .js
+import { requireAdmin } from './_lib/auth.js'; // 👈 Added .js
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const db = await getDb();
     const collection = db.collection('projects');
 
-    // GET: Public route (only returns active projects unless admin asks for all)
     if (req.method === 'GET') {
       const isAdmin = req.query.admin === 'true';
       const filter = isAdmin ? {} : { isActive: { $ne: false } }; 
@@ -17,7 +16,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ projects: projects.map(p => ({ ...p, _id: p._id.toString() })) });
     }
 
-    // POST: Add new project OR Sync hardcoded projects
     if (req.method === 'POST') {
       const admin = requireAdmin(req);
       if (!admin) return res.status(401).json({ error: 'Unauthorized' });
@@ -56,7 +54,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(201).json({ success: true, count: formattedProjects.length });
       }
 
-      // Normal Add
       const { title, category, description, tags, liveUrl, repoUrl } = req.body;
       
       const badgeColors: Record<string, string> = {
@@ -88,7 +85,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(201).json({ success: true, id: result.insertedId.toString() });
     }
 
-    // PUT: Edit an existing project
     if (req.method === 'PUT') {
       const admin = requireAdmin(req);
       if (!admin) return res.status(401).json({ error: 'Unauthorized' });
@@ -125,7 +121,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ success: true });
     }
 
-    // PATCH: Toggle active status
     if (req.method === 'PATCH') {
       const admin = requireAdmin(req);
       if (!admin) return res.status(401).json({ error: 'Unauthorized' });
@@ -135,7 +130,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ success: true });
     }
 
-    // DELETE: Delete a project
     if (req.method === 'DELETE') {
       const admin = requireAdmin(req);
       if (!admin) return res.status(401).json({ error: 'Unauthorized' });

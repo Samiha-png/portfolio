@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import bcrypt from 'bcryptjs';
-import { signToken } from '../_lib/auth';
+import { signToken } from '../_lib/auth.js'; // 👈 Added .js
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -15,6 +15,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const expectedHash = process.env.ADMIN_PASSWORD_HASH;
 
     if (!expectedUsername || !expectedHash) {
+      console.error('Missing ADMIN_USERNAME or ADMIN_PASSWORD_HASH in env');
       return res.status(500).json({ error: 'Server config error' });
     }
 
@@ -28,7 +29,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const token = signToken({ username, role: 'admin' });
     return res.status(200).json({ success: true, token });
   } catch (err) {
-    console.error(err);
+    console.error('Login error:', err);
     return res.status(500).json({ error: 'Login failed' });
   }
 }
