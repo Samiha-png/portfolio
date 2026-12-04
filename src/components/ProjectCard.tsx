@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowUpRight, ExternalLink, Github, Figma, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, Figma } from 'lucide-react';
 import { Project } from '../data/portfolioData';
 
 interface ProjectCardProps {
