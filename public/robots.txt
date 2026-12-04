@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-iota-ten-72.vercel.app/sitemap.xml
+Sitemap: https://samiha-portfolio-six.vercel.app/sitemap.xml
