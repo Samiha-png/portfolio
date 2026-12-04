@@ -1,21 +1,49 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, Send, Github, Linkedin, Mail, Terminal, Sparkles, Zap } from 'lucide-react';
+import {
+  ArrowDown,
+  Send,
+  Github,
+  Linkedin,
+  Mail,
+  Terminal,
+  Sparkles,
+  Zap,
+  MousePointer2,
+  Code2,
+} from 'lucide-react';
 import { PERSONAL_INFO, PROJECTS } from '../data/portfolioData';
 import { Avatar3D } from './Avatar3D';
 
 export const Hero: React.FC = () => {
-  // Auto-compute stats from PROJECTS
+  const avatarWrapRef = useRef<HTMLDivElement>(null);
+
+  // Pull live stats from your data
   const liveCount = PROJECTS.filter((p) => p.liveUrl).length;
   const totalCount = PROJECTS.length;
   const techCount = new Set(PROJECTS.flatMap((p) => p.tags)).size;
 
-  // Container animation variants for stagger
+  // Mouse-tracked parallax for the avatar (max ±10px)
+  const handleAvatarMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = avatarWrapRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) / rect.width;
+    const y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+    el.style.transform = `translate3d(${x * 20}px, ${y * 20}px, 0)`;
+  };
+
+  const handleAvatarLeave = () => {
+    const el = avatarWrapRef.current;
+    if (!el) return;
+    el.style.transform = 'translate3d(0, 0, 0)';
+  };
+
   const container = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: { staggerChildren: 0.08, delayChildren: 0.15 },
+      transition: { staggerChildren: 0.08, delayChildren: 0.1 },
     },
   };
 
@@ -46,8 +74,9 @@ export const Hero: React.FC = () => {
         />
       </div>
 
-      {/* Atmospheric Top Glows */}
+      {/* Atmospheric gradient mesh */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-b from-blush-500/10 via-fuchsia-600/5 to-transparent blur-[120px] pointer-events-none -z-10" />
+      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-cyan-500/[0.06] blur-[140px] pointer-events-none -z-10 orb-drift" />
 
       {/* Floating decorative orbs */}
       <motion.div
@@ -66,6 +95,9 @@ export const Hero: React.FC = () => {
         className="absolute bottom-[22%] left-[15%] w-1 h-1 rounded-full bg-fuchsia-400/70 pointer-events-none -z-10"
       />
 
+      {/* Top scan-line accent */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-blush-500/40 to-transparent pointer-events-none" />
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column */}
@@ -77,7 +109,7 @@ export const Hero: React.FC = () => {
           >
             {/* Status Pill */}
             <motion.div variants={item}>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 mb-6 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 mb-6 backdrop-blur-md hover:border-blush-500/40 transition-colors">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blush-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-blush-500" />
@@ -96,11 +128,14 @@ export const Hero: React.FC = () => {
               <span className="text-gradient-silver">Hi, I'm</span>{' '}
               <span className="text-gradient-blush relative inline-block">
                 Samiha
-                {/* Animated underline */}
                 <motion.span
                   initial={{ width: 0 }}
                   animate={{ width: '100%' }}
-                  transition={{ delay: 0.8, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{
+                    delay: 0.8,
+                    duration: 0.9,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className="absolute -bottom-1 left-0 h-[3px] bg-gradient-to-r from-blush-500 via-fuchsia-500 to-transparent rounded-full"
                 />
               </span>
@@ -110,7 +145,7 @@ export const Hero: React.FC = () => {
             <motion.div variants={item} className="flex items-center gap-2 mb-6">
               <Terminal className="w-4 h-4 text-blush-400 hidden sm:inline" />
               <p className="font-mono text-xs sm:text-sm md:text-base font-semibold text-silver-200 uppercase tracking-widest">
-                Full-Stack Developer & Digital Solutions Engineer
+                Full-Stack Developer &amp; Digital Solutions Engineer
               </p>
             </motion.div>
 
@@ -120,7 +155,8 @@ export const Hero: React.FC = () => {
               className="text-base sm:text-lg text-silver-400 max-w-xl font-normal leading-relaxed mb-8"
             >
               I design and develop modern websites, web applications, mobile
-              experiences, and custom business systems—from concept to deployment.
+              experiences, and custom business systems—from concept to
+              deployment.
             </motion.p>
 
             {/* Action Buttons */}
@@ -134,13 +170,12 @@ export const Hero: React.FC = () => {
               >
                 <span className="relative z-10">Explore My Work</span>
                 <ArrowDown className="w-4 h-4 relative z-10 transition-transform group-hover:translate-y-0.5" />
-                {/* Shine sweep */}
-                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" />
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-12" />
               </a>
 
               <a
                 href="#contact"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-xs font-bold tracking-wider uppercase bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/15 backdrop-blur-md transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2 group"
+                className="group w-full sm:w-auto px-7 py-3.5 rounded-xl text-xs font-bold tracking-wider uppercase bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/15 hover:border-blush-500/40 backdrop-blur-md transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
                 <span>Let's Build Something</span>
                 <Send className="w-3.5 h-3.5 text-blush-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -161,7 +196,7 @@ export const Hero: React.FC = () => {
                 ].map((badge) => (
                   <div
                     key={badge.title}
-                    className="group p-2.5 rounded-lg bg-white/[0.02] border border-white/5 hover:border-blush-500/30 hover:bg-white/[0.04] transition-all duration-300 cursor-default"
+                    className="group p-2.5 rounded-lg bg-white/[0.02] border border-white/5 hover:border-blush-500/30 hover:bg-white/[0.04] transition-all duration-300 cursor-default hover:-translate-y-0.5"
                   >
                     <span className="block font-display font-bold text-white text-base group-hover:text-blush-300 transition-colors">
                       {badge.title}
@@ -177,17 +212,20 @@ export const Hero: React.FC = () => {
               <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-[10px] font-mono uppercase tracking-widest text-silver-400">
                 <span className="inline-flex items-center gap-1.5">
                   <Zap className="w-3 h-3 text-blush-400" />
-                  <span className="text-white font-bold">{liveCount}</span> Live Deploys
+                  <span className="text-white font-bold">{liveCount}</span> Live
+                  Deploys
                 </span>
                 <span className="hidden sm:inline text-silver-600">·</span>
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="w-3 h-3 text-cyan-400" />
-                  <span className="text-white font-bold">{totalCount}</span> Projects
+                  <span className="text-white font-bold">{totalCount}</span>{' '}
+                  Projects
                 </span>
                 <span className="hidden sm:inline text-silver-600">·</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Terminal className="w-3 h-3 text-emerald-400" />
-                  <span className="text-white font-bold">{techCount}+</span> Technologies
+                  <Code2 className="w-3 h-3 text-emerald-400" />
+                  <span className="text-white font-bold">{techCount}+</span>{' '}
+                  Technologies
                 </span>
               </div>
 
@@ -198,8 +236,16 @@ export const Hero: React.FC = () => {
                 </span>
                 {[
                   { href: PERSONAL_INFO.github, icon: Github, label: 'GitHub' },
-                  { href: PERSONAL_INFO.linkedin, icon: Linkedin, label: 'LinkedIn' },
-                  { href: `mailto:${PERSONAL_INFO.email}`, icon: Mail, label: 'Email' },
+                  {
+                    href: PERSONAL_INFO.linkedin,
+                    icon: Linkedin,
+                    label: 'LinkedIn',
+                  },
+                  {
+                    href: `mailto:${PERSONAL_INFO.email}`,
+                    icon: Mail,
+                    label: 'Email',
+                  },
                 ].map(({ href, icon: Icon, label }) => (
                   <a
                     key={label}
@@ -216,16 +262,50 @@ export const Hero: React.FC = () => {
             </motion.div>
           </motion.div>
 
-          {/* Right Column: 3D Avatar */}
+          {/* Right Column: 3D Avatar with mouse parallax */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 flex justify-center items-center relative"
           >
-            {/* Glow halo behind avatar */}
+            {/* Glow halo */}
             <div className="absolute inset-0 m-auto w-[80%] h-[80%] rounded-full bg-blush-500/10 blur-[80px] pointer-events-none" />
-            <Avatar3D />
+
+            {/* Parallax wrapper */}
+            <div
+              ref={avatarWrapRef}
+              onMouseMove={handleAvatarMove}
+              onMouseLeave={handleAvatarLeave}
+              className="relative transition-transform duration-300 ease-out"
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              <Avatar3D />
+            </div>
+
+            {/* Floating tag chips around avatar */}
+            <motion.span
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute top-[10%] -left-2 sm:left-0 px-3 py-1.5 rounded-lg bg-dark-950/90 backdrop-blur-md border border-white/10 text-[10px] font-mono uppercase tracking-widest text-silver-300 shadow-xl"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block mr-1.5 align-middle animate-live-pulse" />
+              Open to Work
+            </motion.span>
+
+            <motion.span
+              animate={{ y: [0, 10, 0] }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: 0.5,
+              }}
+              className="absolute bottom-[15%] -right-2 sm:right-0 px-3 py-1.5 rounded-lg bg-dark-950/90 backdrop-blur-md border border-white/10 text-[10px] font-mono uppercase tracking-widest text-silver-300 shadow-xl"
+            >
+              <MousePointer2 className="w-3 h-3 text-blush-400 inline mr-1 align-middle" />
+              Karachi, PK
+            </motion.span>
           </motion.div>
         </div>
       </div>

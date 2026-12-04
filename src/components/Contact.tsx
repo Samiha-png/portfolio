@@ -30,6 +30,62 @@ export const Contact: React.FC = () => {
 
   const budgetOptions = currency === 'USD' ? usdOptions : pkrOptions;
 
+  // Build a friendly subject line from the form data
+  const buildSubject = (form: HTMLFormElement): string => {
+    const data = new FormData(form);
+    const projectType = (data.get('projectType') as string) || 'New Project Inquiry';
+    const name = (data.get('name') as string) || 'Website Visitor';
+    return `${projectType} — from ${name}`;
+  };
+
+  // Save submission to MongoDB via /api/contact
+  const saveToDatabase = async (form: HTMLFormElement): Promise<boolean> => {
+    const data = new FormData(form);
+    const payload = {
+      name: ((data.get('name') as string) || '').trim(),
+      email: ((data.get('email') as string) || '').trim().toLowerCase(),
+      subject: buildSubject(form),
+      message: ((data.get('message') as string) || '').trim(),
+      // Extra metadata — optional, sent along for context
+      projectType: (data.get('projectType') as string) || '',
+      budget: (data.get('budget') as string) || '',
+      currency,
+    };
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        console.warn('DB save failed:', errData.error || res.statusText);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.warn('DB save network error:', err);
+      return false;
+    }
+  };
+
+  // Send the message via EmailJS (existing flow)
+  const sendViaEmailJS = async (form: HTMLFormElement): Promise<boolean> => {
+    try {
+      await emailjs.sendForm(
+        EMAILJS_CONFIG.serviceId,
+        EMAILJS_CONFIG.templateId,
+        form,
+        EMAILJS_CONFIG.publicKey
+      );
+      return true;
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      return false;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formRef.current) return;
@@ -38,16 +94,30 @@ export const Contact: React.FC = () => {
     setStatus('idle');
     setStatusMessage('');
 
-    try {
-      await emailjs.sendForm(
-        EMAILJS_CONFIG.serviceId,
-        EMAILJS_CONFIG.templateId,
-        formRef.current,
-        EMAILJS_CONFIG.publicKey
-      );
+    // Snapshot the form before reset so both services use the same data
+    const formSnapshot = formRef.current;
+    const formCopy = formSnapshot.cloneNode(true) as HTMLFormElement;
+    // Ensure cloned copy has the same values (some browsers don't clone input state)
+    const originalData = new FormData(formSnapshot);
+    Array.from(formCopy.elements).forEach((el) => {
+      const input = el as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (input.name && originalData.has(input.name)) {
+        input.value = originalData.get(input.name) as string;
+      }
+    });
 
+    // Run both in parallel — don't let one failure block the other
+    const [dbOk, emailOk] = await Promise.all([
+      saveToDatabase(formSnapshot),
+      sendViaEmailJS(formCopy),
+    ]);
+
+    // Decide what to tell the user
+    if (emailOk || dbOk) {
       setStatus('success');
-      setStatusMessage("Message sent successfully! I'll get back to you within 24 hours.");
+      setStatusMessage(
+        "Message sent successfully! I'll get back to you within 24 hours."
+      );
       formRef.current.reset();
 
       // Confetti burst
@@ -57,15 +127,18 @@ export const Contact: React.FC = () => {
         origin: { y: 0.7 },
         colors: ['#F43F5E', '#FDA4AF', '#38BDF8', '#FFFFFF'],
       });
-    } catch (error) {
-      console.error('EmailJS error:', error);
+
+      // Warn in console if one channel failed
+      if (!dbOk) console.warn('⚠️ Message was emailed but NOT saved to database.');
+      if (!emailOk) console.warn('⚠️ Message was saved to database but NOT emailed.');
+    } else {
       setStatus('error');
       setStatusMessage(
         "Oops! Something went wrong. Please try again or email directly at samihakhan569@gmail.com"
       );
-    } finally {
-      setLoading(false);
     }
+
+    setLoading(false);
   };
 
   return (
