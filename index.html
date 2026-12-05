@@ -15,7 +15,7 @@
     <meta name="author" content="Samiha Khan" />
     <meta name="robots" content="index, follow" />
 
-    <!-- Open Graph / Facebook (For when you share the link on LinkedIn/WhatsApp) -->
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://samiha-portfolio-six.vercel.app/" />
     <meta property="og:title" content="Samiha Khan | Full-Stack Developer" />
@@ -28,30 +28,47 @@
     <meta property="twitter:title" content="Samiha Khan | Full-Stack Developer" />
     <meta property="twitter:description" content="I build high-performance web apps, ERPs, and mobile experiences." />
     
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Fallbacks for older browsers and Google Search -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest">
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 
-    <!-- Structured Data for Google Rich Results -->
+    <!-- Structured Data for Google Search (Site Name & Person) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Samiha Khan",
-      "jobTitle": "Full-Stack Developer",
-      "url": "https://samiha-portfolio-six.vercel.app/",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Karachi",
-        "addressCountry": "PK"
-      },
-      "sameAs": [
-        "https://github.com/Samiha-png",
-        "https://linkedin.com/in/samiha-khan-b606a12ba"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Samiha Khan",
+          "alternateName": ["Samiha Portfolio", "Samiha Khan Developer"],
+          "url": "https://samiha-portfolio-six.vercel.app/"
+        },
+        {
+          "@type": "Person",
+          "name": "Samiha Khan",
+          "jobTitle": "Full-Stack Developer",
+          "url": "https://samiha-portfolio-six.vercel.app/",
+          "image": "https://samiha-portfolio-six.vercel.app/android-chrome-192x192.png",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Karachi",
+            "addressCountry": "PK"
+          },
+          "sameAs": [
+            "https://github.com/Samiha-png",
+            "https://linkedin.com/in/samiha-khan-b606a12ba"
+          ]
+        }
       ]
     }
     </script>
