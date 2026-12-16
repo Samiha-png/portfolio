@@ -3,7 +3,6 @@ import emailjs from '@emailjs/nodejs';
 import { getDb } from '../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // 1. Security check — only Vercel Cron (or you with the secret) can call this
   const authHeader = req.headers.authorization;
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
@@ -63,14 +62,6 @@ Stay consistent. You got this!`;
     const templateId = process.env.EMAILJS_DIGEST_TEMPLATE_ID;
     const publicKey = process.env.EMAILJS_PUBLIC_KEY;
 
-    // 🔎 TEMP DEBUG LOG — remove after it works
-    console.log('EmailJS env check:', {
-      serviceId: !!serviceId,
-      templateId: !!templateId,
-      publicKey: !!publicKey,
-      adminEmail: process.env.ADMIN_EMAIL,
-    });
-
     if (!serviceId || !templateId || !publicKey) {
       return res.status(500).json({
         error: 'EmailJS env vars not configured',
@@ -82,17 +73,30 @@ Stay consistent. You got this!`;
       });
     }
 
-    await emailjs.send(
-      serviceId,
-      templateId,
-      {
-        to_name: 'Samiha',
-        to_email: process.env.ADMIN_EMAIL || 'samihakhan569@gmail.com',
-        subject: 'Daily Job Hunt Digest',
-        message,
-      },
-      { publicKey }
-    );
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          to_name: 'Samiha',
+          to_email: process.env.ADMIN_EMAIL || 'samihakhan569@gmail.com',
+          subject: 'Daily Job Hunt Digest',
+          message,
+        },
+        { publicKey }
+      );
+    } catch (emailErr: any) {
+      console.error('EmailJS send error:', emailErr);
+      let emailDetail = 'EmailJS send failed';
+      if (emailErr instanceof Error) {
+        emailDetail = emailErr.message;
+      } else if (emailErr && typeof emailErr === 'object') {
+        emailDetail = JSON.stringify(emailErr, Object.getOwnPropertyNames(emailErr));
+      } else {
+        emailDetail = String(emailErr);
+      }
+      throw new Error(`EmailJS: ${emailDetail}`);
+    }
 
     return res.status(200).json({
       ok: true,
@@ -100,11 +104,20 @@ Stay consistent. You got this!`;
       waitingToApply: waitingToApply.length,
       interviews: interviews.length,
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error('Cron digest error:', err);
-    return res.status(500).json({
-      error: 'Digest failed',
-      detail: err instanceof Error ? err.message : String(err),
-    });
+    let detail = 'Unknown error';
+    if (err instanceof Error) {
+      detail = err.message;
+    } else if (err && typeof err === 'object') {
+      try {
+        detail = JSON.stringify(err, Object.getOwnPropertyNames(err));
+      } catch {
+        detail = String(err);
+      }
+    } else {
+      detail = String(err);
+    }
+    return res.status(500).json({ error: 'Digest failed', detail });
   }
 }
