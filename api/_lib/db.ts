@@ -50,4 +50,5 @@ export async function getDb(): Promise<Db> {
 
 export const COLLECTIONS = {
   CONTACTS: 'contacts',
+  LEADS: 'leads',
 } as const;

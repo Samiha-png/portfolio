@@ -1,0 +1,88 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import emailjs from '@emailjs/nodejs';
+import { getDb } from '../_lib/db.js';
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const authHeader = req.headers.authorization;
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const db = await getDb();
+    const leads = await db.collection('leads').find({}).toArray();
+
+    const today = new Date();
+    const followUpDays = 7;
+
+    const dueFollowups = leads.filter((l) => {
+      if (l.status !== 'Applied' || !l.applied) return false;
+      const dueDate = new Date(new Date(l.applied).getTime() + followUpDays * 86400000);
+      return dueDate <= today;
+    });
+
+    const waitingToApply = leads.filter(
+      (l) => !l.status || l.status === 'New' || l.status === 'Saved'
+    );
+
+    const interviews = leads.filter((l) => l.status === 'Interview');
+
+    const followupList = dueFollowups
+      .map((l) => `• ${l.company} — ${l.role} (applied ${l.applied})`)
+      .join('\n') || 'None';
+
+    const waitingList = waitingToApply
+      .slice(0, 5)
+      .map((l) => `• ${l.company} — ${l.role}`)
+      .join('\n') || 'None';
+
+    const interviewList = interviews
+      .map((l) => `• ${l.company} — ${l.role}`)
+      .join('\n') || 'None';
+
+    const message = `Good morning Samiha! Here is your daily job hunt digest.
+
+FOLLOW-UPS DUE (${dueFollowups.length}):
+${followupList}
+
+WAITING TO APPLY (${waitingToApply.length}):
+${waitingList}
+
+INTERVIEWS (${interviews.length}):
+${interviewList}
+
+Open your dashboard: https://samiha-portfolio-six.vercel.app/admin
+
+Stay consistent. You got this!`;
+
+    const serviceId = process.env.EMAILJS_SERVICE_ID;
+    const templateId = process.env.EMAILJS_DIGEST_TEMPLATE_ID;
+    const publicKey = process.env.EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      return res.status(500).json({ error: 'EmailJS env vars not configured' });
+    }
+
+    await emailjs.send(
+      serviceId,
+      templateId,
+      {
+        to_name: 'Samiha',
+        to_email: process.env.ADMIN_EMAIL || 'samihakhan569@gmail.com',
+        subject: 'Daily Job Hunt Digest',
+        message,
+      },
+      { publicKey }
+    );
+
+    return res.status(200).json({
+      ok: true,
+      dueFollowups: dueFollowups.length,
+      waitingToApply: waitingToApply.length,
+      interviews: interviews.length,
+    });
+  } catch (err) {
+    console.error('Cron digest error:', err);
+    return res.status(500).json({ error: 'Digest failed' });
+  }
+}
