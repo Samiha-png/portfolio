@@ -3,6 +3,7 @@ import emailjs from '@emailjs/nodejs';
 import { getDb } from '../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Verify the request comes from Vercel Cron or someone with the secret
   const authHeader = req.headers.authorization;
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
@@ -58,13 +59,14 @@ Open your dashboard: https://samiha-portfolio-six.vercel.app/admin
 
 Stay consistent. You got this!`;
 
-    const serviceId = process.env.EMAILJS_SERVICE_ID;
+    // ✅ Use the SECOND EmailJS account credentials
+    const serviceId = process.env.EMAILJS_DIGEST_SERVICE_ID;
     const templateId = process.env.EMAILJS_DIGEST_TEMPLATE_ID;
-    const publicKey = process.env.EMAILJS_PUBLIC_KEY;
+    const publicKey = process.env.EMAILJS_DIGEST_PUBLIC_KEY;
 
     if (!serviceId || !templateId || !publicKey) {
       return res.status(500).json({
-        error: 'EmailJS env vars not configured',
+        error: 'Digest EmailJS env vars not configured',
         detail: {
           hasServiceId: !!serviceId,
           hasTemplateId: !!templateId,
@@ -88,13 +90,10 @@ Stay consistent. You got this!`;
     } catch (emailErr: any) {
       console.error('EmailJS send error:', emailErr);
       let emailDetail = 'EmailJS send failed';
-      if (emailErr instanceof Error) {
-        emailDetail = emailErr.message;
-      } else if (emailErr && typeof emailErr === 'object') {
+      if (emailErr instanceof Error) emailDetail = emailErr.message;
+      else if (emailErr && typeof emailErr === 'object')
         emailDetail = JSON.stringify(emailErr, Object.getOwnPropertyNames(emailErr));
-      } else {
-        emailDetail = String(emailErr);
-      }
+      else emailDetail = String(emailErr);
       throw new Error(`EmailJS: ${emailDetail}`);
     }
 
@@ -107,17 +106,14 @@ Stay consistent. You got this!`;
   } catch (err: any) {
     console.error('Cron digest error:', err);
     let detail = 'Unknown error';
-    if (err instanceof Error) {
-      detail = err.message;
-    } else if (err && typeof err === 'object') {
+    if (err instanceof Error) detail = err.message;
+    else if (err && typeof err === 'object') {
       try {
         detail = JSON.stringify(err, Object.getOwnPropertyNames(err));
       } catch {
         detail = String(err);
       }
-    } else {
-      detail = String(err);
-    }
+    } else detail = String(err);
     return res.status(500).json({ error: 'Digest failed', detail });
   }
 }
