@@ -3,6 +3,7 @@ import emailjs from '@emailjs/nodejs';
 import { getDb } from '../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // 1. Security check — only Vercel Cron (or you with the secret) can call this
   const authHeader = req.headers.authorization;
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
@@ -27,18 +28,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const interviews = leads.filter((l) => l.status === 'Interview');
 
-    const followupList = dueFollowups
-      .map((l) => `• ${l.company} — ${l.role} (applied ${l.applied})`)
-      .join('\n') || 'None';
+    const followupList =
+      dueFollowups
+        .map((l) => `• ${l.company} — ${l.role} (applied ${l.applied})`)
+        .join('\n') || 'None';
 
-    const waitingList = waitingToApply
-      .slice(0, 5)
-      .map((l) => `• ${l.company} — ${l.role}`)
-      .join('\n') || 'None';
+    const waitingList =
+      waitingToApply
+        .slice(0, 5)
+        .map((l) => `• ${l.company} — ${l.role}`)
+        .join('\n') || 'None';
 
-    const interviewList = interviews
-      .map((l) => `• ${l.company} — ${l.role}`)
-      .join('\n') || 'None';
+    const interviewList =
+      interviews
+        .map((l) => `• ${l.company} — ${l.role}`)
+        .join('\n') || 'None';
 
     const message = `Good morning Samiha! Here is your daily job hunt digest.
 
@@ -59,8 +63,23 @@ Stay consistent. You got this!`;
     const templateId = process.env.EMAILJS_DIGEST_TEMPLATE_ID;
     const publicKey = process.env.EMAILJS_PUBLIC_KEY;
 
+    // 🔎 TEMP DEBUG LOG — remove after it works
+    console.log('EmailJS env check:', {
+      serviceId: !!serviceId,
+      templateId: !!templateId,
+      publicKey: !!publicKey,
+      adminEmail: process.env.ADMIN_EMAIL,
+    });
+
     if (!serviceId || !templateId || !publicKey) {
-      return res.status(500).json({ error: 'EmailJS env vars not configured' });
+      return res.status(500).json({
+        error: 'EmailJS env vars not configured',
+        detail: {
+          hasServiceId: !!serviceId,
+          hasTemplateId: !!templateId,
+          hasPublicKey: !!publicKey,
+        },
+      });
     }
 
     await emailjs.send(
@@ -83,6 +102,9 @@ Stay consistent. You got this!`;
     });
   } catch (err) {
     console.error('Cron digest error:', err);
-    return res.status(500).json({ error: 'Digest failed' });
+    return res.status(500).json({
+      error: 'Digest failed',
+      detail: err instanceof Error ? err.message : String(err),
+    });
   }
 }
