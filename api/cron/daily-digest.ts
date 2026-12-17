@@ -3,7 +3,6 @@ import emailjs from '@emailjs/nodejs';
 import { getDb } from '../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Verify the request comes from Vercel Cron or someone with the secret
   const authHeader = req.headers.authorization;
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
@@ -59,18 +58,19 @@ Open your dashboard: https://samiha-portfolio-six.vercel.app/admin
 
 Stay consistent. You got this!`;
 
-    // ✅ Use the SECOND EmailJS account credentials
     const serviceId = process.env.EMAILJS_DIGEST_SERVICE_ID;
     const templateId = process.env.EMAILJS_DIGEST_TEMPLATE_ID;
     const publicKey = process.env.EMAILJS_DIGEST_PUBLIC_KEY;
+    const privateKey = process.env.EMAILJS_DIGEST_PRIVATE_KEY;
 
-    if (!serviceId || !templateId || !publicKey) {
+    if (!serviceId || !templateId || !publicKey || !privateKey) {
       return res.status(500).json({
         error: 'Digest EmailJS env vars not configured',
         detail: {
           hasServiceId: !!serviceId,
           hasTemplateId: !!templateId,
           hasPublicKey: !!publicKey,
+          hasPrivateKey: !!privateKey,
         },
       });
     }
@@ -85,7 +85,7 @@ Stay consistent. You got this!`;
           subject: 'Daily Job Hunt Digest',
           message,
         },
-        { publicKey }
+        { publicKey, privateKey }
       );
     } catch (emailErr: any) {
       console.error('EmailJS send error:', emailErr);
